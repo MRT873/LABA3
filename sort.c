@@ -25,3 +25,31 @@ void bubble_sort(multistory_building *begin, multistory_building *end, Sort_orde
         last = limit;
     }
 }
+static multistory_building* partition_hoare(multistory_building *begin, multistory_building *end, Sort_order order) {
+    multistory_building pivot = *begin;
+    multistory_building *i = begin;
+    multistory_building *j = vector_prev(end);
+
+    while (1) {
+        while (compare_items(i, &pivot, order) < 0) {
+            i = vector_next(i);
+        }
+        while (compare_items(j, &pivot, order) > 0) {
+            j = vector_prev(j);
+        }
+        if (i >= j) {
+            return j;
+        }
+        vector_swap(i, j);
+        i = vector_next(i);
+        j = vector_prev(j);
+    }
+}
+void quick_sort(multistory_building *begin, multistory_building *end, Sort_order order) {
+    if (begin == NULL || end == NULL || end - begin <= 1) {
+        return;
+    }
+    multistory_building *p = partition_hoare(begin, end, order);
+    quick_sort(begin, vector_next(p), order);
+    quick_sort(vector_next(p), end, order);
+}
