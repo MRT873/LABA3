@@ -53,3 +53,13 @@ void quick_sort(multistory_building *begin, multistory_building *end, Sort_order
     quick_sort(begin, vector_next(p), order);
     quick_sort(vector_next(p), end, order);
 }
+void sort_vector(Vector *v, Sort_type type, Sort_order order) {
+    if (v == NULL || vector_size(v) < 2) {
+        return;
+    }
+    if (type == SORT_BUBBLE) {
+        bubble_sort(vector_begin(v), vector_end(v), order);
+    } else if (type == SORT_QUICK) {
+        quick_sort(vector_begin(v),vector_end(v), order);
+    }
+}
