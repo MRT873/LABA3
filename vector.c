@@ -3,13 +3,13 @@
 #include <string.h>
 static void vector_grow(Vector *v){
     size_t new_cap;
-    if (v->capacity == 0){
-        v->capacity=4;
-    } else{
-        v->capacity*=2;
+    if (v->capacity == 0) {
+        new_cap = 4;
+    } else {
+        new_cap = v->capacity * 2;
     }
-    v->data=realloc(v->data, new_cap*sizeof(multistory_building));
-    v->capacity=new_cap;
+    v->data = realloc(v->data, new_cap * sizeof(multistory_building));
+    v->capacity = new_cap;
 }
 void vector_init(Vector *v){
     v->data=NULL;
@@ -28,6 +28,12 @@ size_t vector_size(const Vector *v) {
 
 bool vector_empty(const Vector *v) {
     return v->size == 0;
+}
+multistory_building* vector_begin(Vector *v) {
+    if (v == NULL) {
+        return NULL;
+    }
+    return v->data;
 }
 multistory_building* vector_end(Vector *v) {
     if (v->data != NULL) {
@@ -52,11 +58,10 @@ multistory_building* vector_at(Vector *v, size_t index){
     }
 }
 void vector_push_back(Vector *v, multistory_building item) {
-    if(v->size==v->capacity){
+    if (v->size == v->capacity) {
         vector_grow(v);
-    }else{
-        v->data[v->size++]=item;
     }
+    v->data[v->size++] = item;
 }
 void vector_pop_back(Vector *v) {
     if (v->size > 0) {
