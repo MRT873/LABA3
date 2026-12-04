@@ -16,3 +16,5 @@ typedef struct{
     int floors_count;
     double average_area;
 }multistory_building;
+int record_cmp_asc(const multistory_building *a, const multistory_building *b);
+int record_cmp_desc(const multistory_building *a, const multistory_building *b);
