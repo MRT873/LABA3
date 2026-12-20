@@ -1,6 +1,5 @@
 #pragma once
 #include <stdbool.h>
-#include <stddef.h>
 #include "vector.h"
 void io_generate_random(Vector *v, size_t count);
 bool io_save_csv(const char *filename, const Vector *v);

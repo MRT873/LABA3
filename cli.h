@@ -1,9 +1,13 @@
+
 #pragma once
+
 #include <stdbool.h>
 #include "sort.h"
+
 typedef enum {
     MODE_GENERATE,
-    MODE_SORT
+    MODE_SORT,
+    MODE_PRINT
 } Cli_mode;
 
 typedef struct {
