@@ -1,6 +1,4 @@
 #pragma once
-#include <stddef.h>
-#include <stdbool.h>
 #include "record.h"
 typedef struct{
     multistory_building *data;

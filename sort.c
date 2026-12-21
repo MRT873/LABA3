@@ -1,5 +1,4 @@
 #include "sort.h"
-
 void bubble_sort(multistory_building *begin, multistory_building *end, RecordComparator cmp) {
     if (!begin || !end || begin >= end) return;
     size_t n = (size_t)(end - begin);
@@ -11,7 +10,6 @@ void bubble_sort(multistory_building *begin, multistory_building *end, RecordCom
         }
     }
 }
-
 static void quick_sort_impl(multistory_building *lo, multistory_building *hi, RecordComparator cmp) {
     if (lo >= hi) return;
     multistory_building pivot = lo[(hi - lo) / 2];
