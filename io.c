@@ -1,7 +1,7 @@
 #include "io.h"
-#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+
 static const char *developers[] = {
     "СтройИнвест",
     "ГородСтрой",
@@ -14,6 +14,7 @@ static const char *developers[] = {
     "Новый Дом",
     "Архитектура"
 };
+
 static const char *microdistricts[] = {
     "Центральный",
     "Северный",
@@ -26,170 +27,113 @@ static const char *microdistricts[] = {
     "Парковый",
     "Лесной"
 };
-void io_generate_random(Vector *v, size_t count) {
 
-    size_t developers_count =
-        sizeof(developers) / sizeof(developers[0]);
-
-    size_t districts_count =
-        sizeof(microdistricts) / sizeof(microdistricts[0]);
-
-    for (size_t i = 0; i < count; i++) {
-
-        multistory_building b = {0};
-        strcpy(b.developer_name,
-               developers[rand() % developers_count]);
-        strcpy(b.microdistrict,
-               microdistricts[rand() % districts_count]);
+int io_generate_random(Vector *v, int count) {
+    int n = sizeof(developers) / sizeof(developers[0]);
+    int m = sizeof(microdistricts) / sizeof(microdistricts[0]);
+    for (int i = 0; i < count; i++) {
+        multistory_building b;
+        strcpy(b.developer_name, developers[rand() % n]);
+        strcpy(b.microdistrict, microdistricts[rand() % m]);
         b.type = rand() % 3;
-
-        b.build_year = 1970 + rand() % 56;
-
+        b.build_year = 1970 + rand() % 57;
         b.has_elevator = rand() % 2;
-
         b.has_chute = rand() % 2;
-
         b.flats_count = 10 + rand() % 200;
-
         b.floors_count = 1 + rand() % 25;
-
-        b.average_area = 25 + rand() % 75;
-
-        vector_push_back(v, b);
+        b.average_area = 25.0 + (rand() % 7500) / 100.0;
+        if (vector_push_back(v, b) != 0)
+            return 1;
     }
+    return 0;
 }
-bool io_save_csv(const char *filename, const Vector *v) {
 
-    FILE *f = fopen(filename, "w");
-
-    if (!f) {
-        printf("Ошибка: не удалось открыть файл для записи.\n");
-        return false;
+int io_save_csv(FILE *out, Vector *v) {
+    for (int i = 0; i < vector_size(v); i++) {
+        multistory_building *b = vector_at(v, i);
+        if (fprintf(out, "%s,%s,%d,%d,%d,%d,%d,%d,%.17g\n",
+            b->developer_name, b->microdistrict, b->type,
+            b->build_year, b->has_elevator, b->has_chute,
+            b->flats_count, b->floors_count, b->average_area) < 0)
+            return 1;
     }
+    return 0;
+}
 
-    for (size_t i = 0; i < vector_size(v); i++) {
-
-        multistory_building *b =
-            vector_at((Vector *)v, i);
-
-        if (fprintf(f,
-            "%s,%s,%d,%d,%d,%d,%d,%d,%.1f\n",
-            b->developer_name,
-            b->microdistrict,
-            b->type,
-            b->build_year,
-            b->has_elevator,
-            b->has_chute,
-            b->flats_count,
-            b->floors_count,
-            b->average_area) < 0) {
-
-            fclose(f);
-            return false;
-        }
-    }
-
-    if (fclose(f) != 0) {
-        return false;
-    }
-
-    return true;
-}bool io_load_csv(const char *filename, Vector *v) {
-
-    FILE *f = fopen(filename, "r");
-
-    if (!f) {
-        printf("Ошибка: не удалось открыть входной файл.\n");
-        return false;
-    }
-
+int io_load_csv(FILE *in, Vector *v) {
     char line[256];
-
-    while (fgets(line, sizeof(line), f)) {
-
-        multistory_building b = {0};
-
-        int type;
-        int elev;
-        int chute;
-
-        int result = sscanf(line,
-            "%63[^,],%63[^,],%d,%d,%d,%d,%d,%d,%lf",
-            b.developer_name,
-            b.microdistrict,
-            &type,
-            &b.build_year,
-            &elev,
-            &chute,
-            &b.flats_count,
-            &b.floors_count,
-            &b.average_area);
-
-        b.type = (House_type)type;
+    while (fgets(line, sizeof(line), in) != NULL) {
+        multistory_building b;
+        int type, elev, chute;
+        char extra;
+        int result = sscanf(line, "%63[^,],%63[^,],%1d,%4d,%1d,%1d,%9d,%9d,%lf %c",
+            b.developer_name, b.microdistrict, &type,
+            &b.build_year, &elev, &chute,
+            &b.flats_count, &b.floors_count, &b.average_area, &extra);
+        if (result != 9)
+            return 1;
+        if (type > 2 || elev > 1 || chute > 1)
+            return 1;
+        if (b.build_year < 1000 || b.flats_count <= 0 ||
+            b.floors_count <= 0 || !(b.average_area > 0))
+            return 1;
+        b.type = type;
         b.has_elevator = elev;
         b.has_chute = chute;
-
-        vector_push_back(v, b);
+        if (vector_push_back(v, b) != 0)
+            return 1;
     }
-
-    bool read_ok = !ferror(f);
-
-    fclose(f);
-
-    return read_ok;
+    if (ferror(in))
+        return 1;
+    return 0;
 }
-static const char *get_house_type(House_type type) {
 
+static const char *get_house_type(House_type type) {
     switch (type) {
         case panel_house:
             return "Panel";
-
         case brick_house:
             return "Brick";
-
         case monolith_house:
             return "Monolith";
-
         default:
             return "Unknown";
     }
 }
-void io_print_table(const Vector *v, size_t max_rows) {
 
-    size_t n = vector_size(v);
-
-    if (n > max_rows) {
-        n = max_rows;
+static void print_name(FILE *out, const char *name) {
+    int width = 0;
+    int i = 0;
+    while (name[i] != '\0' && width < 18) {
+        unsigned char c = name[i];
+        fputc(name[i], out);
+        i++;
+        if (c >= 192) {
+            while ((unsigned char)name[i] >= 128 &&
+                   (unsigned char)name[i] < 192) {
+                fputc(name[i], out);
+                i++;
+            }
+        }
+        width++;
     }
-    printf("\n");
-    printf("%-20s %-16s %-10s %-7s %-10s %-10s %-8s %-8s %-10s\n",
-        "Developer",
-        "District",
-        "Type",
-        "Year",
-        "Elevator",
-        "Chute",
-        "Flats",
-        "Floors",
-        "Area");
-    for (size_t i = 0; i < n; i++) {
+    for (int j = width; j < 19; j++)
+        fputc(' ', out);
+}
 
-        multistory_building *b =
-            vector_at((Vector *)v, i);
-        printf("%-20s %-16s %-10s %-7d %-10s %-10s %-8d %-8d %-10.1f\n",
-            b->developer_name,
-            b->microdistrict,
-            get_house_type(b->type),
-            b->build_year,
+void io_print_table(FILE *out, Vector *v) {
+    print_name(out, "Developer");
+    print_name(out, "District");
+    fprintf(out, "%-10s %-6s %-9s %-7s %-7s %-7s %-9s\n",
+        "Type", "Year", "Elevator", "Chute", "Flats", "Floors", "Area");
+    for (int i = 0; i < vector_size(v); i++) {
+        multistory_building *b = vector_at(v, i);
+        print_name(out, b->developer_name);
+        print_name(out, b->microdistrict);
+        fprintf(out, "%-10s %-6d %-9s %-7s %-7d %-7d %-9.2f\n",
+            get_house_type(b->type), b->build_year,
             b->has_elevator ? "YES" : "NO",
             b->has_chute ? "YES" : "NO",
-            b->flats_count,
-            b->floors_count,
-            b->average_area);
+            b->flats_count, b->floors_count, b->average_area);
     }
-
-    printf("===============================================================================================\n");
-
-    printf("Показано записей: %zu из %zu\n\n",
-        n, vector_size(v));
 }

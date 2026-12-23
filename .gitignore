@@ -2,3 +2,15 @@ build/
 *.o
 *.exe
 .vscode/
+test_tmp.csv
+test_tmp.txt
+houses.csv
+sorted.csv
+sorted_bubble.csv
+sorted_quick.csv
+d50000.csv
+s_b_50000.csv
+s_q_50000.csv
+table.txt
+bench_new.csv
+~$*.xlsx

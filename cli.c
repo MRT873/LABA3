@@ -1,132 +1,95 @@
 #include "cli.h"
-#include <stdio.h>
-#include <stdlib.h>
 #include <string.h>
-#include <stdint.h>
-bool cli_parse(int argc, char **argv, Cli_config *cfg) {
-    if (cfg == NULL) {
-        return false;
-    }
-    cfg->mode = MODE_SORT;
+#include <limits.h>
+
+int cli_parse(int argc, char **argv, Cli_config *cfg) {
     cfg->count = 0;
     cfg->input = NULL;
     cfg->output = NULL;
     cfg->algo = SORT_BUBBLE;
     cfg->order = SORT_ASCENDING;
-    bool action_selected = false;
+    int selected = 0;
+
     for (int i = 1; i < argc; i++) {
-        if (strcmp(argv[i], "-g") == 0 ||
-            strcmp(argv[i], "--generate") == 0) {
-
-            if (i + 1 >= argc || argv[i + 1][0] == '-') {
-                printf("Ошибка: укажите количество записей.\n");
-                return false;
+        if (strcmp(argv[i], "-g") == 0 || strcmp(argv[i], "--generate") == 0) {
+            if (i + 1 >= argc || selected)
+                return 1;
+            i++;
+            int count = 0;
+            if (argv[i][0] == '\0')
+                return 1;
+            for (int j = 0; argv[i][j] != '\0'; j++) {
+                if (argv[i][j] < '0' || argv[i][j] > '9')
+                    return 1;
+                int digit = argv[i][j] - '0';
+                if (count > (INT_MAX - digit) / 10)
+                    return 1;
+                count = count * 10 + digit;
             }
-
-            errno = 0;
-            char *end;
-            unsigned long long count = strtoull(argv[++i], &end, 10);
-
-            if (errno != 0 || *end != '\0' ||
-                count > SIZE_MAX) {
-                printf("Ошибка: неправильное количество записей.\n");
-                return false;
-            }
-
             cfg->mode = MODE_GENERATE;
-            cfg->count = (size_t)count;
-            action_selected = true;
+            cfg->count = count;
+            selected = 1;
         }
-        else if (strcmp(argv[i], "-s") == 0 ||
-                 strcmp(argv[i], "--sort") == 0) {
-
+        else if (strcmp(argv[i], "-s") == 0 || strcmp(argv[i], "--sort") == 0) {
+            if (selected)
+                return 1;
             cfg->mode = MODE_SORT;
-            action_selected = true;
+            selected = 1;
         }
-        else if (strcmp(argv[i], "-P") == 0 ||
-                 strcmp(argv[i], "--print") == 0) {
-
+        else if (strcmp(argv[i], "-P") == 0 || strcmp(argv[i], "--print") == 0) {
+            if (selected)
+                return 1;
             cfg->mode = MODE_PRINT;
-            action_selected = true;
+            selected = 1;
         }
-        else if (strcmp(argv[i], "-i") == 0 ||
-                 strcmp(argv[i], "--in") == 0) {
-
-            if (i + 1 >= argc) {
-                printf("Ошибка: укажите входной файл.\n");
-                return false;
-            }
-
-            cfg->input = argv[++i];
+        else if (strcmp(argv[i], "-i") == 0 || strcmp(argv[i], "--in") == 0) {
+            if (i + 1 >= argc)
+                return 1;
+            i++;
+            cfg->input = argv[i];
         }
-        else if (strcmp(argv[i], "-o") == 0 ||
-                 strcmp(argv[i], "--out") == 0) {
-
-            if (i + 1 >= argc) {
-                printf("Ошибка: укажите выходной файл.\n");
-                return false;
-            }
-
-            cfg->output = argv[++i];
+        else if (strncmp(argv[i], "--in=", 5) == 0) {
+            cfg->input = argv[i] + 5;
         }
-        else if (strcmp(argv[i], "-a") == 0 ||
-                 strcmp(argv[i], "--algo") == 0) {
-
-            if (i + 1 >= argc) {
-                printf("Ошибка: укажите алгоритм сортировки.\n");
-                return false;
-            }
-
-            const char *algo = argv[++i];
-
-            if (strcmp(algo, "bubble") == 0) {
+        else if (strcmp(argv[i], "-o") == 0 || strcmp(argv[i], "--out") == 0) {
+            if (i + 1 >= argc)
+                return 1;
+            i++;
+            cfg->output = argv[i];
+        }
+        else if (strncmp(argv[i], "--out=", 6) == 0) {
+            cfg->output = argv[i] + 6;
+        }
+        else if (strcmp(argv[i], "-a") == 0 || strcmp(argv[i], "--algo") == 0) {
+            if (i + 1 >= argc)
+                return 1;
+            i++;
+            if (strcmp(argv[i], "bubble") == 0)
                 cfg->algo = SORT_BUBBLE;
-            }
-            else if (strcmp(algo, "quick") == 0) {
+            else if (strcmp(argv[i], "quick") == 0)
                 cfg->algo = SORT_QUICK;
-            }
-            else {
-                printf("Ошибка: неизвестный алгоритм '%s'.\n", algo);
-                return false;
-            }
+            else
+                return 1;
         }
-        else if (strcmp(argv[i], "-t") == 0 ||
-                 strcmp(argv[i], "--type") == 0 ||
-                 strcmp(argv[i], "-d") == 0) {
-
-            if (i + 1 >= argc) {
-                printf("Ошибка: укажите направление сортировки.\n");
-                return false;
-            }
-            const char *order = argv[++i];
-
-            if (strcmp(order, "asc") == 0) {
+        else if (strcmp(argv[i], "-t") == 0 || strcmp(argv[i], "--type") == 0) {
+            if (i + 1 >= argc)
+                return 1;
+            i++;
+            if (strcmp(argv[i], "A") == 0 || strcmp(argv[i], "asc") == 0)
                 cfg->order = SORT_ASCENDING;
-            }
-            else if (strcmp(order, "desc") == 0) {
+            else if (strcmp(argv[i], "D") == 0 || strcmp(argv[i], "desc") == 0)
                 cfg->order = SORT_DESCENDING;
-            }
-            else {
-                printf("Ошибка: используйте asc или desc.\n");
-                return false;
-            }
+            else
+                return 1;
         }
-
-        else {
-            printf("Ошибка: неизвестный параметр '%s'.\n", argv[i]);
-            return false;
-        }
+        else if (strcmp(argv[i], "--type=asc") == 0)
+            cfg->order = SORT_ASCENDING;
+        else if (strcmp(argv[i], "--type=desc") == 0)
+            cfg->order = SORT_DESCENDING;
+        else
+            return 1;
     }
-
-    if (!action_selected) {
-        printf("Ошибка: не указан режим работы\n");
-        return false;
-    }
-
-    if ((cfg->mode == MODE_SORT || cfg->mode == MODE_PRINT) && cfg->input == NULL) {
-        printf("Ошибка: необходимо указать входной файл\n");
-        return false;
-    }
-
-    return true;
+    if (selected == 0)
+        return 1;
+    return 0;
 }
