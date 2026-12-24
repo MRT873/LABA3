@@ -70,8 +70,6 @@ int main(int argc, char **argv) {
         if (fclose(out) != 0)
             status = 1;
     }
-    else if (fflush(out) != 0)
-        status = 1;
     vector_free(&v);
     return status;
 }
