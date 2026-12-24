@@ -11,7 +11,7 @@ int main(int argc, char **argv) {
     SetConsoleOutputCP(65001);
     Cli_config cfg;
     if (cli_parse(argc, argv, &cfg) != 0) {
-        fprintf(stderr, "Ошибка аргументов командной строки\n");
+        fputs("Ошибка аргументов командной строки\n", stderr);
         return 1;
     }
 
