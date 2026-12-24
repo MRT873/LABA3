@@ -4,7 +4,7 @@
 #include "vector.h"
 #include "sort.h"
 #include "io.h"
-
+#define EOL '\n'
 static Vector clone_vector(Vector *src) {
     Vector dst;
     vector_init(&dst);
@@ -24,7 +24,7 @@ int main() {
     int n_sizes = sizeof(sizes) / sizeof(sizes[0]);
     int repeats = 5;
     srand(42);
-    printf("algo,n,repeat,time_ms\n");
+    printf("algo,n,repeat,time_ms EOL");
 
     for (int i = 0; i < n_sizes; i++) {
         int n = sizes[i];
@@ -47,13 +47,13 @@ int main() {
             sort_vector(&v_bubble, SORT_BUBBLE, SORT_ASCENDING);
             end = clock();
             time_ms = (double)(end - start) * 1000 / CLOCKS_PER_SEC;
-            printf("bubble,%d,%d,%.4f\n", n, r, time_ms);
+            printf("bubble,%d,%d,%.4f EOL", n, r, time_ms);
 
             start = clock();
             sort_vector(&v_quick, SORT_QUICK, SORT_ASCENDING);
             end = clock();
             time_ms = (double)(end - start) * 1000 / CLOCKS_PER_SEC;
-            printf("quick,%d,%d,%.4f\n", n, r, time_ms);
+            printf("quick,%d,%d,%.4f EOL", n, r, time_ms);
 
             vector_free(&v_bubble);
             vector_free(&v_quick);
