@@ -186,6 +186,6 @@ int main() {
     test_sort();
     test_io();
     test_cli();
-    printf("OK\n");
+    printf("OK EOL");
     return 0;
 }
