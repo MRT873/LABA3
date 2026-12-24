@@ -6,12 +6,12 @@
 #include "io.h"
 #include "sort.h"
 #include "vector.h"
-
+#define EOL '\n'
 int main(int argc, char **argv) {
     SetConsoleOutputCP(65001);
     Cli_config cfg;
     if (cli_parse(argc, argv, &cfg) != 0) {
-        fputs("Ошибка аргументов командной строки\n", stderr);
+        fputs("Ошибка аргументов командной строки EOL", stderr);
         return 1;
     }
 
@@ -35,7 +35,7 @@ int main(int argc, char **argv) {
         if (cfg.input != NULL) {
             in = fopen(cfg.input, "r");
             if (in == NULL) {
-                fprintf(stderr, "Ошибка открытия входного файла\n");
+                fputs("Ошибка открытия входного файла EOL", stderr);
                 return 1;
             }
         }
@@ -47,14 +47,14 @@ int main(int argc, char **argv) {
     }
 
     if (status != 0) {
-        fprintf(stderr, "Ошибка обработки данных\n");
+        fputs("Ошибка обработки данных EOL", stderr);
         vector_free(&v);
         return 1;
     }
     if (cfg.output != NULL) {
         out = fopen(cfg.output, "w");
         if (out == NULL) {
-            fprintf(stderr, "Ошибка открытия выходного файла\n");
+            fputs("Ошибка открытия выходного файла EOL", stderr);
             vector_free(&v);
             return 1;
         }
