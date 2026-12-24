@@ -8,7 +8,7 @@
 #include "io.h"
 #include "cli.h"
 
-static void test_vector(void) {
+static void test_vector() {
     Vector v;
     vector_init(&v);
     assert(vector_empty(&v));
@@ -54,7 +54,7 @@ static void test_vector(void) {
     vector_free(&v2);
 }
 
-static void test_record(void) {
+static void test_record() {
     multistory_building a = {0}, b = {0};
     assert(record_cmp_asc(&a, &b) == 0);
     a.build_year = 1990;
@@ -101,7 +101,7 @@ static void test_sort(void) {
     vector_free(&v);
 }
 
-static void test_io(void) {
+static void test_io() {
     Vector v, v2;
     vector_init(&v);
     vector_init(&v2);
@@ -141,7 +141,7 @@ static void test_io(void) {
 
     f = fopen("test_tmp.csv", "w");
     assert(f != NULL);
-    fprintf(f, "A,B,1,2000\n");
+    fprintf(f, "A,B,1,2000 EOL");
     fclose(f);
     f = fopen("test_tmp.csv", "r");
     assert(f != NULL);
@@ -154,7 +154,7 @@ static void test_io(void) {
     vector_free(&v2);
 }
 
-static void test_cli(void) {
+static void test_cli() {
     Cli_config cfg;
     char *args1[] = {"lab", "-g", "100", "-o", "data.csv"};
     assert(cli_parse(5, args1, &cfg) == 0);
@@ -180,7 +180,7 @@ static void test_cli(void) {
     assert(cli_parse(3, args5, &cfg) != 0);
 }
 
-int main(void) {
+int main() {
     test_vector();
     test_record();
     test_sort();
