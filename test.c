@@ -7,7 +7,7 @@
 #include "sort.h"
 #include "io.h"
 #include "cli.h"
-
+#define EOL '\n' 
 static void test_vector() {
     Vector v;
     vector_init(&v);

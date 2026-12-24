@@ -1,14 +1,9 @@
 #include <stdio.h>
 #include <stdlib.h>
-#include <windows.h>
+#include <time.h>
 #include "vector.h"
 #include "sort.h"
 #include "io.h"
-
-static double elapsed_ms(LARGE_INTEGER start, LARGE_INTEGER end,
-                         LARGE_INTEGER freq) {
-    return (double)(end.QuadPart - start.QuadPart) * 1000.0 / freq.QuadPart;
-}
 
 static Vector clone_vector(Vector *src) {
     Vector dst;
@@ -22,11 +17,10 @@ static Vector clone_vector(Vector *src) {
     return dst;
 }
 
-int main(void) {
-    LARGE_INTEGER freq, t0, t1;
-    QueryPerformanceFrequency(&freq);
-    int sizes[] = {500, 1000, 1500, 2000, 2500,
-                   3000, 4000, 5000, 6000, 8000};
+int main() {
+    clock_t start, end;
+    double time_ms;
+    int sizes[] = {500, 1000, 1500, 2000, 2500, 3000, 4000, 5000, 6000, 8000};
     int n_sizes = sizeof(sizes) / sizeof(sizes[0]);
     int repeats = 5;
     srand(42);
@@ -49,16 +43,17 @@ int main(void) {
                 vector_free(&base);
                 return 1;
             }
-
-            QueryPerformanceCounter(&t0);
+            start = clock();
             sort_vector(&v_bubble, SORT_BUBBLE, SORT_ASCENDING);
-            QueryPerformanceCounter(&t1);
-            printf("bubble,%d,%d,%.4f\n", n, r, elapsed_ms(t0, t1, freq));
+            end = clock();
+            time_ms = (double)(end - start) * 1000 / CLOCKS_PER_SEC;
+            printf("bubble,%d,%d,%.4f\n", n, r, time_ms);
 
-            QueryPerformanceCounter(&t0);
+            start = clock();
             sort_vector(&v_quick, SORT_QUICK, SORT_ASCENDING);
-            QueryPerformanceCounter(&t1);
-            printf("quick,%d,%d,%.4f\n", n, r, elapsed_ms(t0, t1, freq));
+            end = clock();
+            time_ms = (double)(end - start) * 1000 / CLOCKS_PER_SEC;
+            printf("quick,%d,%d,%.4f\n", n, r, time_ms);
 
             vector_free(&v_bubble);
             vector_free(&v_quick);
