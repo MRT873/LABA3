@@ -13,6 +13,6 @@ typedef enum {
     SORT_DESCENDING
 } Sort_order;
 
-void bubble_sort(Vector *v, RecordComparator cmp);
-void quick_sort(Vector *v, RecordComparator cmp);
-void sort_vector(Vector *v, Sort_type type, Sort_order order);
+void bubble_sort(Vector *, RecordComparator cmp);
+void quick_sort(Vector *, RecordComparator cmp);
+void sort_vector(Vector *v, Sort_type, Sort_order order);
