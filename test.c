@@ -7,7 +7,8 @@
 #include "sort.h"
 #include "io.h"
 #include "cli.h"
-#define EOL '\n' 
+#define EOL "\n"
+
 static void test_vector() {
     Vector v;
     vector_init(&v);
@@ -141,7 +142,7 @@ static void test_io() {
 
     f = fopen("test_tmp.csv", "w");
     assert(f != NULL);
-    fprintf(f, "A,B,1,2000 EOL");
+    fprintf(f, "A,B,1,2000" EOL);
     fclose(f);
     f = fopen("test_tmp.csv", "r");
     assert(f != NULL);
@@ -186,6 +187,6 @@ int main() {
     test_sort();
     test_io();
     test_cli();
-    printf("OK EOL");
+    printf("OK" EOL);
     return 0;
 }
