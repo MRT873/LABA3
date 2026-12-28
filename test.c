@@ -71,7 +71,7 @@ static void test_record() {
     assert(record_cmp_asc(&a, &b) > 0);
 }
 
-static void test_sort(void) {
+static void test_sort() {
     Vector v;
     vector_init(&v);
     bubble_sort(&v, record_cmp_asc);
