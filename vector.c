@@ -13,7 +13,13 @@ static int vector_grow(Vector *v) {
     }
     if ((size_t)new_cap > (size_t)-1 / sizeof(multistory_building))
         return 1;
-    multistory_building *tmp = realloc(v->data, new_cap * sizeof(multistory_building));
+    multistory_building *tmp;
+    if (v->data == NULL) {
+        tmp = malloc(new_cap * sizeof(multistory_building));
+    }
+    else {
+        tmp = realloc(v->data, new_cap * sizeof(multistory_building));
+    }    
     if (tmp == NULL)
         return 1;
     v->data = tmp;
