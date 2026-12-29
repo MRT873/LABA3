@@ -1,7 +1,7 @@
 CC = gcc
-CFLAGS = -Wall -Wextra -std=c11
-COMMON = vector.c record.c sort.c io.c
-HEADERS = vector.h record.h sort.h io.h cli.h
+CFLAGS = -Wextra -std=c11
+COMMON = vector.c record.c sort.c io.c cow.c
+HEADERS = vector.h record.h sort.h io.h cli.h cow.h
 
 .PHONY: all test clean
 

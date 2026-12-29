@@ -8,7 +8,7 @@
 #include "io.h"
 #include "cli.h"
 #define EOL "\n"
-
+#include "cow.h"
 static void test_vector() {
     Vector v;
     vector_init(&v);
@@ -180,13 +180,56 @@ static void test_cli() {
     char *args5[] = {"lab", "-s", "-P"};
     assert(cli_parse(3, args5, &cfg) != 0);
 }
+static void test_cow(void) {
+    CowVector a;
+    assert(cow_init(&a) == 0);
+    assert(cow_size(&a) == 0);
+    assert(cow_refs(&a) == 1);
 
+    multistory_building house = {0};
+    house.build_year = 2000;
+
+    assert(cow_push_back(&a, house) == 0);
+    assert(cow_size(&a) == 1);
+
+    CowVector b = cow_copy(&a);
+
+    assert(cow_refs(&a) == 2);
+    assert(cow_refs(&b) == 2);
+    assert(cow_at(&a, 0) == cow_at(&b, 0));
+
+    house.build_year = 2020;
+
+    assert(cow_set(&b, 0, house) == 0);
+
+    assert(cow_at(&a, 0)->build_year == 2000);
+    assert(cow_at(&b, 0)->build_year == 2020);
+
+    assert(cow_at(&a, 0) != cow_at(&b, 0));
+    assert(cow_refs(&a) == 1);
+    assert(cow_refs(&b) == 1);
+
+    assert(cow_at(&a, 5) == NULL);
+    assert(cow_set(&a, 5, house) != 0);
+
+    CowVector c = cow_copy(&a);
+
+    assert(cow_refs(&a) == 2);
+    assert(cow_push_back(&c, house) == 0);
+    assert(cow_size(&c) == 2);
+    assert(cow_size(&a) == 1);
+
+    cow_free(&a);
+    cow_free(&b);
+    cow_free(&c);
+}
 int main() {
     test_vector();
     test_record();
     test_sort();
     test_io();
     test_cli();
+    test_cow();
     printf("OK" EOL);
     return 0;
 }
